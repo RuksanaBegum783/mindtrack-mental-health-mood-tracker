@@ -1,0 +1,101 @@
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Moon, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
+
+export default function Landing() {
+  const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
+
+  return (
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Theme Toggle */}
+      <div className="absolute top-6 right-6 z-50">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          className="rounded-full"
+          data-testid="theme-toggle-btn"
+        >
+          {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        </Button>
+      </div>
+
+      {/* Hero Section */}
+      <div
+        className="relative min-h-screen flex items-center justify-center"
+        style={{
+          backgroundImage: `url('https://images.unsplash.com/photo-1732130318657-c8740c0f5215?crop=entropy&cs=srgb&fm=jpg&q=85')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center'
+        }}
+      >
+        <div className="absolute inset-0 bg-background/60 backdrop-blur-sm"></div>
+
+        <div className="relative z-10 max-w-4xl mx-auto px-6 text-center space-y-8">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 backdrop-blur-sm">
+            <span className="text-4xl">🌿</span>
+            <span className="font-sans text-sm font-medium text-primary">Mental Health Companion</span>
+          </div>
+
+          <h1 className="font-serif text-5xl md:text-7xl font-bold tracking-tight text-foreground leading-tight">
+            Track Your Journey to
+            <span className="block text-primary mt-2">Inner Peace</span>
+          </h1>
+
+          <p className="font-sans text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            MindTrack helps you understand your emotions, identify patterns, and cultivate daily habits for better mental wellness.
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-6">
+            <Button
+              onClick={() => navigate('/signup')}
+              size="lg"
+              className="rounded-full px-8 py-6 text-base font-medium shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+              data-testid="get-started-btn"
+            >
+              Get Started Free
+            </Button>
+            <Button
+              onClick={() => navigate('/login')}
+              variant="outline"
+              size="lg"
+              className="rounded-full px-8 py-6 text-base font-medium backdrop-blur-sm"
+              data-testid="login-btn"
+            >
+              Sign In
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Features Section */}
+      <div className="py-24 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="font-serif text-3xl md:text-5xl font-semibold text-center mb-16">
+            Everything You Need for Mental Wellness
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 hover:shadow-md transition-all duration-300">
+              <div className="text-5xl mb-4">📊</div>
+              <h3 className="font-serif text-2xl font-medium mb-3">Daily Mood Tracking</h3>
+              <p className="font-sans text-muted-foreground leading-relaxed">
+                Log your emotions daily with our intuitive mood selector and personal notes.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 hover:shadow-md transition-all duration-300">
+              <div className="text-5xl mb-4">📈</div>
+              <h3 className="font-serif text-2xl font-medium mb-3">Insightful Analytics</h3>
+              <p className="font-sans text-muted-foreground leading-relaxed">
+                Visualize patterns and trends in your mood over time with beautiful charts.
+              </p>
+            </div>
+
+            <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 hover:shadow-md transition-all duration-300">
+              <div className="text-5xl mb-4">🔥</div>
+              <h3 className="font-serif text-2xl font-medium mb-3">Streak Tracking</h3>
+              <p classNam

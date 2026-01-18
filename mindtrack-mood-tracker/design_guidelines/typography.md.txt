@@ -1,0 +1,20 @@
+# Typography Guidelines
+
+Headings:
+- Serif font
+- Used for page titles and section headers
+- Creates a calm and trustworthy feel
+
+Body Text:
+- Sans-serif font
+- Used for descriptions, notes, and labels
+- Easy to read on all screen sizes
+
+Text Hierarchy:
+- Large bold text for page titles
+- Medium text for section headings
+- Small muted text for hints and metadata
+
+Consistency:
+- Same font styles used across all pages
+- Ensures visual balance and readability

@@ -1,0 +1,110 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/App';
+import Layout from '@/components/Layout';
+import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+const MOOD_COLORS = ['#f87171','#fb923c','#fbbf24','#86efac','#4ade80'];
+
+export default function Analytics() {
+  const { token } = useAuth();
+  const [stats, setStats] = useState(null);
+  const [entries, setEntries] = useState([]);
+
+  useEffect(() => {
+    fetchStats();
+    fetchEntries();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/moods/stats`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+      }
+    } catch (error) { console.error('Failed to fetch stats:', error); }
+  };
+
+  const fetchEntries = async () => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/moods?limit=30`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setEntries(data.reverse());
+      }
+    } catch (error) { console.error('Failed to fetch entries:', error); }
+  };
+
+  const moodDistributionData = stats ? [
+    { name: 'Rough', value: parseInt(stats.mood_distribution['1']||0), fill: MOOD_COLORS[0] },
+    { name: 'Low', value: parseInt(stats.mood_distribution['2']||0), fill: MOOD_COLORS[1] },
+    { name: 'Okay', value: parseInt(stats.mood_distribution['3']||0), fill: MOOD_COLORS[2] },
+    { name: 'Good', value: parseInt(stats.mood_distribution['4']||0), fill: MOOD_COLORS[3] },
+    { name: 'Great', value: parseInt(stats.mood_distribution['5']||0), fill: MOOD_COLORS[4] },
+  ].filter(item => item.value>0) : [];
+
+  const trendData = entries.map(entry => ({
+    date: new Date(entry.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}),
+    mood: entry.mood
+  }));
+
+  const emotionData = stats ? Object.entries(stats.emotion_frequency)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,8)
+    .map(([emotion,count]) => ({ emotion:emotion.charAt(0).toUpperCase()+emotion.slice(1), count })) : [];
+
+  if(!stats){
+    return <Layout><div className="flex items-center justify-center min-h-[400px]">Loading analytics...</div></Layout>
+  }
+
+  return (
+    <Layout>
+      <div className="space-y-8" data-testid="analytics-page">
+        <div>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-2">Analytics</h1>
+          <p className="font-sans text-muted-foreground">Insights into your emotional patterns</p>
+        </div>
+
+        {/* Summary Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6">
+            <div className="text-sm font-bold uppercase tracking-widest text-muted-foreground/70 mb-2">Weekly Average</div>
+            <div className="text-4xl font-bold text-primary">{stats.weekly_average.toFixed(1)}</div>
+            <div className="text-sm text-muted-foreground mt-1">out of 5.0</div>
+          </div>
+          <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6">
+            <div className="text-sm font-bold uppercase tracking-widest text-muted-foreground/70 mb-2">Monthly Average</div>
+            <div className="text-4xl font-bold text-primary">{stats.monthly_average.toFixed(1)}</div>
+            <div className="text-sm text-muted-foreground mt-1">out of 5.0</div>
+          </div>
+          <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6">
+            <div className="text-sm font-bold uppercase tracking-widest text-muted-foreground/70 mb-2">Total Check-ins</div>
+            <div className="text-4xl font-bold text-primary">{stats.total_entries}</div>
+            <div className="text-sm text-muted-foreground mt-1">entries logged</div>
+          </div>
+        </div>
+
+        {/* Charts */}
+        {trendData.length>0 && (
+          <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6 md:p-8">
+            <h2 className="font-serif text-2xl font-semibold mb-6">Mood Trend (Last 30 Days)</h2>
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart data={trendData}>
+                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
+                <XAxis dataKey="date" tick={{fontSize:12}} stroke="hsl(var(--muted-foreground))"/>
+                <YAxis domain={[0,5]} ticks={[1,2,3,4,5]} tick={{fontSize:12}} stroke="hsl(var(--muted-foreground))"/>
+                <Tooltip contentStyle={{backgroundColor:'hsl(var(--card))', border:'1px solid hsl(var(--border))', borderRadius:'12px'}}/>
+                <Line type="monotone" dataKey="mood" stroke="hsl(var(--primary))" strokeWidth={3} dot={{fill:'hsl(var(--primary))', r:5}} activeDot={{r:7}}/>
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+
+      </div>
+    </Layout>
+  );
+}

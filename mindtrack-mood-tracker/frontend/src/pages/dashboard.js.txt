@@ -1,0 +1,219 @@
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/App';
+import Layout from '@/components/Layout';
+import MoodSelector from '@/components/MoodSelector';
+import SelfCareSuggestion from '@/components/SelfCareSuggestion';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
+import { Flame, TrendingUp } from 'lucide-react';
+
+const EMOTIONS = [
+  'happy', 'stressed', 'anxious', 'tired', 'productive', 
+  'lonely', 'excited', 'calm', 'grateful', 'frustrated'
+];
+
+export default function Dashboard() {
+  const { token } = useAuth();
+  const [mood, setMood] = useState(null);
+  const [note, setNote] = useState('');
+  const [selectedEmotions, setSelectedEmotions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [stats, setStats] = useState(null);
+  const [todayEntry, setTodayEntry] = useState(null);
+
+  useEffect(() => {
+    fetchStats();
+    fetchTodayEntry();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/moods/stats`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch stats:', error);
+    }
+  };
+
+  const fetchTodayEntry = async () => {
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/moods?limit=1`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        const today = new Date().toISOString().split('T')[0];
+        if (data.length > 0 && data[0].date === today) {
+          setTodayEntry(data[0]);
+          setMood(data[0].mood);
+          setNote(data[0].note || '');
+          setSelectedEmotions(data[0].emotions || []);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch today entry:', error);
+    }
+  };
+
+  const toggleEmotion = (emotion) => {
+    setSelectedEmotions(prev => 
+      prev.includes(emotion) 
+        ? prev.filter(e => e !== emotion)
+        : [...prev, emotion]
+    );
+  };
+
+  const handleSubmit = async () => {
+    if (!mood) {
+      toast.error('Please select your mood');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/moods`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          mood,
+          note: note.trim() || null,
+          emotions: selectedEmotions
+        })
+      });
+
+      if (response.ok) {
+        toast.success(todayEntry ? 'Mood updated!' : 'Mood logged successfully!');
+        fetchStats();
+        fetchTodayEntry();
+      } else {
+        toast.error('Failed to log mood');
+      }
+    } catch (error) {
+      toast.error('Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="space-y-8" data-testid="dashboard-page">
+        {/* Header */}
+        <div>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-2">
+            How are you feeling today?
+          </h1>
+          <p className="font-sans text-muted-foreground">Take a moment to check in with yourself</p>
+        </div>
+
+        {/* Bento Grid Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Mood Selector */}
+          <div className="lg:col-span-2 rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 space-y-6">
+            <h2 className="font-serif text-2xl font-semibold">Today's Check-in</h2>
+            
+            <MoodSelector value={mood} onChange={setMood} />
+
+            {/* Emotions */}
+            <div className="space-y-3">
+              <label className="font-sans text-sm font-bold uppercase tracking-widest text-muted-foreground/70">
+                What emotions are you experiencing?
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {EMOTIONS.map(emotion => (
+                  <Badge
+                    key={emotion}
+                    variant={selectedEmotions.includes(emotion) ? 'default' : 'outline'}
+                    className="cursor-pointer rounded-full px-4 py-2 transition-all hover:scale-105"
+                    onClick={() => toggleEmotion(emotion)}
+                    data-testid={`emotion-${emotion}`}
+                  >
+                    {emotion}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+
+            {/* Note */}
+            <div className="space-y-3">
+              <label className="font-sans text-sm font-bold uppercase tracking-widest text-muted-foreground/70">
+                How was your day? (Optional)
+              </label>
+              <Textarea
+                placeholder="Write about your day, what made you feel this way..."
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="rounded-xl min-h-[120px] resize-none"
+                data-testid="mood-note-input"
+              />
+            </div>
+
+            <Button
+              onClick={handleSubmit}
+              disabled={loading || !mood}
+              className="w-full rounded-full py-6 text-base"
+              data-testid="submit-mood-btn"
+            >
+              {loading ? 'Saving...' : todayEntry ? 'Update Entry' : 'Save Entry'}
+            </Button>
+          </div>
+
+          {/* Side Stats */}
+          <div className="space-y-6">
+            {/* Streak Card */}
+            <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <Flame className="h-5 w-5 text-secondary" />
+                <h3 className="font-serif text-lg font-semibold">Current Streak</h3>
+              </div>
+              <div className="text-center">
+                <div className="text-5xl font-bold text-primary" data-testid="current-streak">
+                  {stats?.current_streak || 0}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1">days</div>
+              </div>
+              <div className="pt-3 border-t border-border/50 text-center text-sm text-muted-foreground">
+                Best: <span className="font-semibold text-foreground">{stats?.longest_streak || 0} days</span>
+              </div>
+            </div>
+
+            {/* Quick Stats */}
+            <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-5 w-5 text-primary" />
+                <h3 className="font-serif text-lg font-semibold">Quick Stats</h3>
+              </div>
+              <div className="space-y-3">
+                <div className="flex justify-between">
+                  <span className="text-sm text-muted-foreground">Total Entries</span>
+                  <span className="font-semibold">{stats?.total_entries || 0}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-muted-foreground">Weekly Avg</span>
+                  <span className="font-semibold">{stats?.weekly_average?.toFixed(1) || '0.0'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-sm text-muted-foreground">Monthly Avg</span>
+                  <span className="font-semibold">{stats?.monthly_average?.toFixed(1) || '0.0'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Self-care Suggestion */}
+        {mood && <SelfCareSuggestion mood={mood} />}
+      </div>
+    </Layout>
+  );
+}

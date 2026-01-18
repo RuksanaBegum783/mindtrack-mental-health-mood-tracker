@@ -1,0 +1,25 @@
+# Color Guidelines
+
+Primary Color:
+- Green
+- Represents calmness, growth, and positive mental health
+- Used for main buttons, highlights, and positive moods
+
+Mood Colors:
+- Very Low Mood: Red
+- Low Mood: Orange
+- Neutral Mood: Yellow
+- Good Mood: Light Green
+- Very Good Mood: Green
+
+Background:
+- Light, soft background to avoid visual stress
+- Card-based layout with subtle contrast
+
+Text Colors:
+- Dark gray for primary text
+- Muted gray for secondary text and descriptions
+
+Purpose:
+- Colors are chosen to be soothing and non-aggressive
+- Avoids harsh contrasts to support mental well-being

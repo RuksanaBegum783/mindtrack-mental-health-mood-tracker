@@ -1,0 +1,19 @@
+# Layout Guidelines
+
+General Layout:
+- All pages use a common Layout wrapper
+- Content is centered with consistent padding
+
+Page Structure:
+- Dashboard: Mood input, summary cards, self-care tips
+- History: Calendar view and list of past moods
+- Analytics: Charts and statistics
+- Profile: User information and app description
+
+Spacing:
+- Generous spacing between sections
+- Cards grouped logically to reduce clutter
+
+Responsiveness:
+- Mobile-first design
+- Grid layout adapts for tablet and desktop screens

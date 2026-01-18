@@ -1,0 +1,80 @@
+import React from 'react';
+import { useAuth } from '@/App';
+import Layout from '@/components/Layout';
+import { Button } from '@/components/ui/button';
+import { User, Mail, Calendar } from 'lucide-react';
+
+export default function Profile() {
+  const { user, logout } = useAuth();
+
+  return (
+    <Layout>
+      <div className="space-y-8" data-testid="profile-page">
+        <div>
+          <h1 className="font-serif text-4xl md:text-5xl font-bold tracking-tight mb-2">
+            Profile
+          </h1>
+          <p className="font-sans text-muted-foreground">Manage your account settings</p>
+        </div>
+
+        {/* Profile Card */}
+        <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
+              <User className="h-10 w-10 text-primary" />
+            </div>
+            <div>
+              <h2 className="font-serif text-2xl font-semibold">{user?.name}</h2>
+              <p className="text-muted-foreground">{user?.email}</p>
+            </div>
+          </div>
+
+          <div className="border-t border-border/50 pt-6 space-y-4">
+            <div className="flex items-center gap-3 text-muted-foreground">
+              <Mail className="h-5 w-5" />
+              <span className="font-sans">{user?.email}</span>
+            </div>
+            <div className="flex items-center gap-3 text-muted-foreground">
+              <Calendar className="h-5 w-5" />
+              <span className="font-sans">Member since {new Date().getFullYear()}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* About MindTrack */}
+        <div className="rounded-3xl border border-border/40 bg-card/50 backdrop-blur-sm p-8 space-y-4">
+          <h2 className="font-serif text-2xl font-semibold">About MindTrack</h2>
+          <p className="font-sans text-muted-foreground leading-relaxed">
+            MindTrack is your personal mental health companion, designed to help you understand your emotional patterns and build healthier habits. Track your daily moods, identify triggers, and celebrate your progress on your journey to better mental wellness.
+          </p>
+          <div className="pt-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">🌿</span>
+              <span className="font-sans text-sm">Mental Health Companion</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">📊</span>
+              <span className="font-sans text-sm">Daily Mood Tracking</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">📈</span>
+              <span className="font-sans text-sm">Insightful Analytics</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">🔥</span>
+              <span className="font-sans text-sm">Streak Tracking</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Privacy Note */}
+        <div className="rounded-3xl border border-border/40 bg-primary/5 backdrop-blur-sm p-6">
+          <h3 className="font-serif text-lg font-semibold mb-2 text-primary">Your Privacy Matters</h3>
+          <p className="font-sans text-sm text-muted-foreground leading-relaxed">
+            Your mood data is private and secure. We never share your personal information with third parties. Your mental health journey is yours alone.
+          </p>
+        </div>
+      </div>
+    </Layout>
+  );
+}

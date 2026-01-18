@@ -1,0 +1,21 @@
+# Component Guidelines
+
+Reusable Components:
+- Buttons: Rounded with soft hover effects
+- Cards: Rounded corners with subtle shadows
+- Icons: Used to improve clarity and visual engagement
+
+Mood Selector:
+- 5 selectable mood levels
+- Each mood represented by color and emoji
+- Simple and quick interaction for daily use
+
+Charts:
+- Line chart for mood trends
+- Bar chart for emotion frequency
+- Pie chart for mood distribution
+
+Self-Care Suggestions:
+- Displayed based on selected mood
+- Short, supportive, and actionable advice
+- Designed to encourage healthy habits

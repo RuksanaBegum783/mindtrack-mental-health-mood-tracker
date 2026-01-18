@@ -1,0 +1,55 @@
+import React from 'react';
+import { Sparkles, Heart, Wind } from 'lucide-react';
+
+const SUGGESTIONS = {
+  1: [
+    { icon: Wind, text: "Try this: Take 5 deep breaths. Inhale for 4, hold for 4, exhale for 6." },
+    { icon: Heart, text: "Remember: It's okay to have tough days. Be gentle with yourself." },
+    { icon: Sparkles, text: "Consider: Reach out to a friend or loved one for support." }
+  ],
+  2: [
+    { icon: Wind, text: "Practice a 2-minute breathing exercise to calm your mind." },
+    { icon: Heart, text: "Self-care tip: Do one small thing you enjoy today." },
+    { icon: Sparkles, text: "Take a short walk outside if possible. Nature can help." }
+  ],
+  3: [
+    { icon: Sparkles, text: "You're doing okay! Consider writing in a journal to process your thoughts." },
+    { icon: Heart, text: "Stay present: Focus on one task at a time today." },
+    { icon: Wind, text: "Light movement like stretching can boost your mood." }
+  ],
+  4: [
+    { icon: Sparkles, text: "Great! Keep this momentum by staying connected with what makes you happy." },
+    { icon: Heart, text: "Gratitude practice: Name 3 things you're grateful for today." },
+    { icon: Wind, text: "Share your positive energy with someone else today." }
+  ],
+  5: [
+    { icon: Sparkles, text: "Amazing! Celebrate this feeling and remember what contributed to it." },
+    { icon: Heart, text: "You're thriving! Consider journaling about what's going well." },
+    { icon: Wind, text: "Pay it forward: Do something kind for someone today." }
+  ]
+};
+
+export default function SelfCareSuggestion({ mood }) {
+  const suggestions = SUGGESTIONS[mood] || [];
+  const randomSuggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+  
+  if (!randomSuggestion) return null;
+
+  const Icon = randomSuggestion.icon;
+
+  return (
+    <div className="rounded-3xl border border-primary/30 bg-primary/5 backdrop-blur-sm p-6 md:p-8" data-testid="self-care-suggestion">
+      <div className="flex items-start gap-4">
+        <div className="flex-shrink-0 w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+          <Icon className="h-6 w-6 text-primary" />
+        </div>
+        <div className="flex-1">
+          <h3 className="font-serif text-xl font-semibold mb-2 text-primary">Self-Care Tip</h3>
+          <p className="font-sans text-foreground leading-relaxed">
+            {randomSuggestion.text}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
