@@ -36,3 +36,55 @@ This project focuses on user well-being, clean UI/UX design, and meaningful data
 
 ## 📁 Project Structure
 
+MindTrack/
+├── backend/ # FastAPI backend
+├── frontend/ # React frontend
+├── design-guidelines # UI/UX documentation
+└── README.md
+
+
+---
+
+## 🎨 Design Guidelines
+
+The UI/UX system is documented inside the `design-guidelines/` folder:
+- Colors
+- Typography
+- Layout
+- Reusable components
+
+This ensures consistency and scalability across the application.
+
+---
+
+## 🚀 How to Run Locally
+
+### Backend
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn server:app --reload
+
+Frontend
+cd frontend
+npm install
+npm start
+
+🎯 Purpose of the Project
+
+Mental health is often overlooked. MindTrack aims to:
+
+Encourage emotional awareness
+
+Promote healthy habits
+
+Provide insights without overwhelming the user
+
+This project was built as a learning-focused, real-world application.
+
+👩‍💻 Author
+
+Ruksana Begum
+3rd Year CSE Student
+Aspiring Software Engineer
+
